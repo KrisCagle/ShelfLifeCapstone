@@ -134,8 +134,12 @@ builder.Services.AddIdentityCore<ApplicationUser>(config =>
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("DATABASE_URL");
+// A host-provided DATABASE_URL (Render) wins over appsettings.json, whose
+// DefaultConnection points at localhost for local development.
+var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
+var connectionString = !string.IsNullOrWhiteSpace(databaseUrl)
+    ? databaseUrl
+    : builder.Configuration.GetConnectionString("DefaultConnection");
 
 // Hosts like Render and Supabase hand out URL-style connection strings
 // (postgres://user:pass@host:port/db); Npgsql wants key=value pairs.
