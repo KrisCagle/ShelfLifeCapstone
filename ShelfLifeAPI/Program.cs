@@ -158,6 +158,14 @@ builder.Services.AddNpgsql<ShelfLifeDbContext>(connectionString);
 
 var app = builder.Build();
 
+// On a host (DATABASE_URL is set), bring the database schema up to date on startup so a
+// fresh or newly-moved database works without a manual migration step. Local dev is unchanged.
+if (!string.IsNullOrWhiteSpace(databaseUrl))
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<ShelfLifeDbContext>().Database.Migrate();
+}
+
 // Unhandled exceptions become a generic ProblemDetails 500; the real error is
 // logged server-side instead of being sent to the client.
 app.UseExceptionHandler();
